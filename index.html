@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Neon Aura AR - Interactive Hand Tracking Experience</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Space+Mono&display=swap" rel="stylesheet">
+
+    <!-- MediaPipe Hands Legacy CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/control_utils/control_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+
+    <!-- Styles -->
+    <link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+
+    <!-- Start Overlay (Required for AudioContext initialization) -->
+    <div id="startOverlay">
+        <div class="overlay-content">
+            <h1 class="logo-text">NEON AURA AR</h1>
+            <p class="subtitle">An Interactive Hand Tracking & Audio Synthesis Experience</p>
+            
+            <div class="requirements">
+                <div class="req-item">
+                    <span class="icon">📷</span>
+                    <span>Camera permission is required for hand tracking.</span>
+                </div>
+                <div class="req-item">
+                    <span class="icon">🔊</span>
+                    <span>Audio output is needed for synthesizer sounds.</span>
+                </div>
+            </div>
+
+            <button class="start-btn" id="startBtn">Enter Experience</button>
+            <p class="footer-note">All processing is done locally in your browser. No video is uploaded.</p>
+        </div>
+    </div>
+
+    <!-- Main AR Container -->
+    <div class="video-container">
+        <video class="input_video" autoplay playsinline></video>
+        <canvas id="bgCanvas"></canvas>
+        <canvas id="mainCanvas"></canvas>
+    </div>
+
+    <!-- HUD Overlay -->
+    <div id="hud" class="hidden">
+        <div class="panel telemetry-panel">
+            <div class="panel-header">Telemetry</div>
+            <div class="stat">Hands: <span class="val" id="ui-hands">0</span></div>
+            <div class="stat">FPS: <span class="val" id="ui-fps">0</span></div>
+            <div class="stat">Speed: <span class="val" id="ui-speed">0.0</span></div>
+        </div>
+
+        <div class="panel gesture-panel">
+            <div class="panel-header">Gesture Analysis</div>
+            <div class="stat">Gesture: <span class="val accent" id="ui-gesture">None</span></div>
+            <div class="stat">Spread: <span class="val" id="ui-spread">0%</span></div>
+            <div class="stat">Interactive State: <span class="val" id="ui-state">Idle</span></div>
+        </div>
+    </div>
+
+    <!-- Interactive Control Panel (Right Side) -->
+    <div id="controlPanel" class="panel control-panel hidden">
+        <div class="panel-header">AURA CONTROLS</div>
+        
+        <!-- Experience Mode -->
+        <div class="control-group">
+            <label>Experience Mode</label>
+            <div class="segmented-control">
+                <button class="segment-btn active" data-mode="visualizer">Visualizer</button>
+                <button class="segment-btn" data-mode="aurapop">Aura Pop</button>
+                <button class="segment-btn" data-mode="mandala">Mandala</button>
+            </div>
+        </div>
+
+        <!-- Audio Settings -->
+        <div class="control-group">
+            <div class="control-header">
+                <label for="synthVolume">Synthesizer Volume</label>
+                <span class="ctrl-val" id="val-synthVolume">50%</span>
+            </div>
+            <input type="range" id="synthVolume" min="0" max="100" value="50">
+        </div>
+
+        <div class="control-group">
+            <label for="synthWaveform">Synth Waveform</label>
+            <select id="synthWaveform">
+                <option value="sine" selected>Sine (Soft)</option>
+                <option value="triangle">Triangle (Warm)</option>
+                <option value="sawtooth">Sawtooth (Edgy)</option>
+                <option value="square">Square (Retro)</option>
+            </select>
+        </div>
+
+        <div class="control-group toggle-group">
+            <label for="audioDelayToggle">Zap Echo/Delay</label>
+            <label class="switch">
+                <input type="checkbox" id="audioDelayToggle" checked>
+                <span class="slider"></span>
+            </label>
+        </div>
+
+        <!-- Physics & FX Settings -->
+        <div class="control-group">
+            <div class="control-header">
+                <label for="particleDensity">Particle Emission</label>
+                <span class="ctrl-val" id="val-particleDensity">Normal</span>
+            </div>
+            <input type="range" id="particleDensity" min="1" max="10" value="5">
+        </div>
+
+        <div class="control-group">
+            <div class="control-header">
+                <label for="matrixDensity">Matrix Rain Density</label>
+                <span class="ctrl-val" id="val-matrixDensity">Medium</span>
+            </div>
+            <input type="range" id="matrixDensity" min="0" max="100" value="40">
+        </div>
+
+        <div class="control-group toggle-group">
+            <label for="lightningToggle">Inter-hand Lightning</label>
+            <label class="switch">
+                <input type="checkbox" id="lightningToggle" checked>
+                <span class="slider"></span>
+            </label>
+        </div>
+    </div>
+
+    <!-- Themes Panel (Bottom Center) -->
+    <div id="themes" class="hidden">
+        <button class="theme-btn active" data-theme="Rainbow">Rainbow</button>
+        <button class="theme-btn" data-theme="Cyberpunk">Cyberpunk</button>
+        <button class="theme-btn" data-theme="Lava">Lava</button>
+        <button class="theme-btn" data-theme="Ocean">Ocean</button>
+        <button class="theme-btn" data-theme="Galaxy">Galaxy</button>
+    </div>
+
+    <!-- Main Module Entry -->
+    <script type="module" src="/src/main.js"></script>
+</body>
+</html>
